@@ -45,56 +45,33 @@
                   </tr>
                 </th>
                 <tbody>
-                  <tr>
-                    <td style="width: 20%">
-                      <img src="/images/product-cart-1.jpg" class="cart-image" alt="" />
-                    </td>
-                    <td style="width: 35%">
-                      <div class="product-title">Sofa Acumalaka</div>
-                      <div class="product-subtitle">Daemon Targaryen</div>
-                    </td>
-                    <td style="width: 35%">
-                      <div class="product-title">$1,500</div>
-                      <div class="product-subtitle">USD</div>
-                    </td>
-                    <td style="width: 20%">
-                      <a href="#" class="btn btn-remove-cart">Remove</a>
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td style="width: 20%">
-                      <img src="/images/product-cart-2.jpg" class="cart-image" alt="" />
-                    </td>
-                    <td style="width: 35%">
-                      <div class="product-title">Orange Bogotta</div>
-                      <div class="product-subtitle">Daemon I Blackfyre</div>
-                    </td>
-                    <td style="width: 35%">
-                      <div class="product-title">$1,500</div>
-                      <div class="product-subtitle">USD</div>
-                    </td>
-                    <td style="width: 20%">
-                      <a href="#" class="btn btn-remove-cart">Remove</a>
-                    </td>
-                  </tr>
-
-                  <tr>
-                    <td style="width: 20%">
-                      <img src="/images/product-cart-3.jpg" class="cart-image" alt="" />
-                    </td>
-                    <td style="width: 35%">
-                      <div class="product-title">Kopi Kapal Karam</div>
-                      <div class="product-subtitle">Aemon The Dragonknight</div>
-                    </td>
-                    <td style="width: 35%">
-                      <div class="product-title">$1,500</div>
-                      <div class="product-subtitle">USD</div>
-                    </td>
-                    <td style="width: 20%">
-                      <a href="#" class="btn btn-remove-cart">Remove</a>
-                    </td>
-                  </tr>
+                  @php $totalPrice = 0 @endphp
+                  @foreach ($carts as $cart)
+                      <tr>
+                        <td style="width: 20%">
+                          @if ($cart->product->galleries)
+                            <img src="{{ Storage::url($cart->product->galleries->first()->photos) }}" class="cart-image" alt="" />
+                          @endif
+                        </td>
+                        <td style="width: 35%">
+                          <div class="product-title">{{ $cart->product->name }}</div>
+                          <div class="product-subtitle">{{ $cart->product->user->store_name }}</div>
+                        </td>
+                        <td style="width: 35%">
+                          <div class="product-title">{{ number_format($cart->product->price) }}</div>
+                          <div class="product-subtitle">Rp</div>
+                        </td>
+                        <td style="width: 20%">
+                          <form action="{{ route('cart-delete', $cart->id) }}" method="post">
+                            @method('delete')
+                            @csrf
+                            <button type="submit" class="btn btn-remove-cart">Remove</button>
+                          </form>
+                        </td>
+                      </tr>
+                      @php $totalPrice += $cart->product->price @endphp
+                  @endforeach
+                  
                 </tbody>
               </table>
             </div>
@@ -112,96 +89,152 @@
           </div>
           <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-          <!-- menambahkan form untuk menghitung barang di cart -->
-          <div class="row mb-2" data-aos="fade-up" data-aos-delay="200">
-            <div class="col-md-6">
-              <!-- diberikan col-md-6 agar form-groupnya bisa 2 form karena 1 halaman maksimal 12 col -->
-              <div class="form-group">
-                <label for="addressOne">Address 1</label>
-                <input type="text" class="form-control" id="addressOne" name="addressOne" value="Rusdimus Prime" />
+          <form action="#" id="locations">
+            <!-- menambahkan form untuk menghitung barang di cart -->
+            <div class="row mb-2" data-aos="fade-up" data-aos-delay="200">
+              <div class="col-md-6">
+                <!-- diberikan col-md-6 agar form-groupnya bisa 2 form karena 1 halaman maksimal 12 col -->
+                <div class="form-group">
+                  <label for="address_one">Address 1</label>
+                  <input type="text" class="form-control" id="address_one" name="address_one" value="Rusdimus Prime" />
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="addres_two">Address 2</label>
+                  <input type="text" class="form-control" id="addres_two" name="addres_two" value="Rongawi 1" />
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="provinces_id">Province</label>
+                  <select name="provinces_id" id="provinces_id" class="form-control" v-if="provinces" v-model="provinces_id">
+                    <option v-for="province in provinces" :value="province.id">@{{ province.name }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="regencies_id">Regency</label>
+                  <select name="regencies_id" id="regencies_id" class="form-control" v-if="regencies" v-model="regencies_id">
+                    <option v-for="regency in regencies" :value="regency.id">@{{ regency.name }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="form-group">
+                  <label for="zip_code">Postal Code</label>
+                  <input type="text" class="form-control" id="zip_code" name="zip_code" value="1010" />
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="country">Country</label>
+                  <input type="text" class="form-control" id="country" name="country" value="Indonesia loh yaa" />
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="phone_number">Mobile</label>
+                  <input type="text" class="form-control" id="phone_number" name="phone_number" value="+6282 8888 9910" />
+                </div>
               </div>
             </div>
 
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="addressTwo">Address 2</label>
-                <input type="text" class="form-control" id="addressTwo" name="addressTwo" value="Rongawi 1" />
+            <!-- menambahkan garis (tag hr) untuk memisahkan tiap-tiap div -->
+            <div class="row" data-aos="fade-up" data-aos-delay="150">
+              <div class="col-12">
+                <hr />
+              </div>
+              <div class="col-12">
+                <h2 class="mb-1">Payment Information</h2>
               </div>
             </div>
+            <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
 
-            <div class="col-md-4">
-              <div class="form-group">
-                <label for="province">Province</label>
-                <select name="province" id="province" class="form-control">
-                  <option value="East Java">Jawir Timur</option>
-                </select>
+            <div class="row" data-aos="fade-up" data-aos-delay="200">
+              <div class="col-4 col-md-2">
+                <div class="product-title">Rp.</div>
+                <div class="product-subtitle">Country Tax</div>
+              </div>
+              <div class="col-4 col-md-3">
+                <div class="product-title">Rp.</div>
+                <div class="product-subtitle">Product Insurance</div>
+              </div>
+              <div class="col-4 col-md-2">
+                <div class="product-title">Rp.</div>
+                <div class="product-subtitle">Ship to Jakarta</div>
+              </div>
+              <div class="col-4 col-md-2">
+                <div class="product-title text-success">Rp. {{ number_format($totalPrice ?? 0) }}</div>
+                <div class="product-subtitle">Total</div>
+              </div>
+              <div class="col-8 col-md-3">
+                <a href="/success.html" class="btn btn-success mt-4 px-4 btn-block">Checkout Now</a>
               </div>
             </div>
+          </form>
 
-            <div class="col-md-4">
-              <div class="form-group">
-                <label for="city">City</label>
-                <select name="city" id="city" class="form-control">
-                  <option value="Rongawi">Rongawi</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="col-md-4">
-              <div class="form-group">
-                <label for="postalCode">Postal Code</label>
-                <input type="text" class="form-control" id="postalCode" name="postalCode" value="1010" />
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="country">Country</label>
-                <input type="text" class="form-control" id="country" name="country" value="Indonesia loh yaa" />
-              </div>
-            </div>
-
-            <div class="col-md-6">
-              <div class="form-group">
-                <label for="mobile">Mobile</label>
-                <input type="text" class="form-control" id="mobile" name="mobile" value="+6282 8888 9910" />
-              </div>
-            </div>
-          </div>
-
-          <!-- menambahkan garis (tag hr) untuk memisahkan tiap-tiap div -->
-          <div class="row" data-aos="fade-up" data-aos-delay="150">
-            <div class="col-12">
-              <hr />
-            </div>
-            <div class="col-12">
-              <h2 class="mb-1">Payment Information</h2>
-            </div>
-          </div>
-          <!-- ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ -->
-
-          <div class="row" data-aos="fade-up" data-aos-delay="200">
-            <div class="col-4 col-md-2">
-              <div class="product-title">$10</div>
-              <div class="product-subtitle">Country Tax</div>
-            </div>
-            <div class="col-4 col-md-3">
-              <div class="product-title">$280</div>
-              <div class="product-subtitle">Product Insurance</div>
-            </div>
-            <div class="col-4 col-md-2">
-              <div class="product-title">$580</div>
-              <div class="product-subtitle">Ship to Jakarta</div>
-            </div>
-            <div class="col-4 col-md-2">
-              <div class="product-title text-success">$400,000</div>
-              <div class="product-subtitle">Total</div>
-            </div>
-            <div class="col-8 col-md-3">
-              <a href="/success.html" class="btn btn-success mt-4 px-4 btn-block">Checkout Now</a>
-            </div>
-          </div>
         </div>
       </section>
     </div>
 @endsection
+
+@push('addon-script') {{-- menaruh script vue ini (tergantung pada page/file ini butuh atau tidak) setelah include script (blade) yang pada layouts.app --}}
+    <script src="/vendor/vue/vue.js"></script>
+    <!-- vue toasted digunakan untuk menampilkan notif pesan mengambang pada halaman browser -->
+    <script src="https://unpkg.com/vue-toasted"></script>
+    <!--axios untuk mengambil data dari backend-->
+    <script src="https://unpkg.com/axios@1.13.2/dist/axios.min.js"></script>
+    <script>
+      var locations = new Vue({
+        // elemen yang ada didalam sini akan di handle oleh vue js
+        el: '#locations',
+        mounted() {
+          // mounted adalah script yang akan dijalankan saat vue jsnya muncul (saat membuka website)
+          AOS.init();
+          this.getProvincesData();
+        },
+
+        data: {
+          provinces: null,
+          regencies: null,
+          provinces_id: null,
+          regencies_id: null
+         },
+
+        // fungsi methods adalah untuk menyimpan fungsi2 vue js yang nantinya akan dijalankan
+        methods: {
+          getProvincesData() {
+            var self = this;
+            axios.get('{{ route('api-provinces') }}')
+              .then(function (response) {
+                self.provinces = response.data;
+              });
+          },
+
+          getRegenciesData() {
+            var self = this;
+            axios.get('{{ url('api/regencies') }}/' + self.provinces_id)
+              .then(function (response) {
+                self.regencies = response.data;
+              });
+          },
+        },
+
+        watch: { // watch adalah fungsi yang akan dijalankan saat ada perubahan pada data (disini akan mengubah url saat provinces_id berubah)
+          // saat provinces_id berubah maka fungsi getRegenciesData akan dijalankan
+          provinces_id: function(val, oldval) {
+            this.regencies_id = null;
+            this.getRegenciesData();
+          }
+        }
+      });
+    </script>
+@endpush
