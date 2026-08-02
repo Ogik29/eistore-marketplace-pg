@@ -10,6 +10,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Transaction extends Model
 {
     use HasFactory;
-
     use SoftDeletes;
+
+    protected $fillable = [
+        'users_id',
+        'inscurance_price',
+        'shipping_price',
+        'total_price',
+        'transaction_status',
+        'code'
+    ];
+
+    protected $hidden = [];
 }
