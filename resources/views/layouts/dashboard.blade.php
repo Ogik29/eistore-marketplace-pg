@@ -24,14 +24,18 @@
           </div>
           <!-- untuk menambahkan menu pada sidebar -->
           <div class="list-group list-group-flush">
-            <a href="/dashboard.html" class="list-group-item list-group-item-action">Dashboard</a>
-            <a href="/dashboard-products.html" class="list-group-item list-group-item-action">My Products</a>
-            <a href="/dashboard-transactions.html" class="list-group-item list-group-item-action">Transactions</a>
-            <a href="/dashboard-settings.html" class="list-group-item list-group-item-action">Store Settings</a>
-            <a href="/dashboard-account.html" class="list-group-item list-group-item-action">My Account</a>
-            <a href="/index.html" class="list-group-item list-group-item-action">Sign Out</a>
+            <a href="{{ route('dashboard') }}" class="list-group-item list-group-item-action {{ (request()->is('dashboard')) ? 'active' : '' }}">Dashboard</a>
+            <a href="{{ route('dashboard-product') }}" class="list-group-item list-group-item-action {{ (request()->is('dashboard/products*')) ? 'active' : '' }}">My Products</a>
+            <a href="{{ route('dashboard-transaction') }}" class="list-group-item list-group-item-action {{ (request()->is('dashboard/transactions*')) ? 'active' : '' }}">Transactions</a>
+            <a href="{{ route('dashboard-settings-store') }}" class="list-group-item list-group-item-action {{ (request()->is('dashboard/settings*')) ? 'active' : '' }}">Store Settings</a>
+            <a href="{{ route('dashboard-settings-account') }}" class="list-group-item list-group-item-action {{ (request()->is('dashboard/account*')) ? 'active' : '' }}">My Account</a>
+            <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="list-group-item list-group-item-action">Sign Out</a>
           </div>
         </div>
+
+        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+          @csrf
+        </form>
 
         <!-- page content -->
         <div id="page-content-wrapper">
@@ -49,21 +53,36 @@
                   <li class="nav-item dropdown">
                     <a href="#" class="nav-link" id="navbarDropDown" role="button" data-toggle="dropdown">
                       <img src="/images/daemon_pfp.jpg" alt="" class="rounded-circle mr-2 profile-picture" />
-                      Hi, Wak
+                      Hi, {{ Auth::user()->name }}
                     </a>
                     <div class="dropdown-menu">
-                      <a href="/dashboard.html" class="dropdown-item">Dashboard</a>
-                      <a href="/dashboard-account.html" class="dropdown-item">Setting</a>
+                      <a href="{{ route('dashboard') }}" class="dropdown-item">Dashboard</a>
+                      <a href="{{ route('dashboard-settings-account') }}" class="dropdown-item"
+                        >Settings</a
+                      >
                       <div class="dropdown-divider"></div>
-                      <a href="/" class="dropdown-item">Logout</a>
+                      <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" class="dropdown-item">
+                          {{ __('Logout') }}
+                      </a>
+
+                      <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                          @csrf
+                      </form>
                     </div>
                   </li>
 
                   <li class="nav-item">
-                    <a href="#" class="nav-link d-inline-block mt-2">
-                      <img src="/images/icon-cart-filled.svg" alt="" />
-                      <div class="card-badge">3</div>
-                      <!-- style css ada di file _navbar.scss -->
+                    <a href="{{ route('cart') }}" class="nav-link d-inline-block mt-2">
+                      @php
+                        $carts = \App\Models\Cart::where('users_id', Auth::user()->id)->count();
+                      @endphp
+
+                      @if ($carts > 0)
+                        <img src="/images/icon-cart-filled.svg" alt="" />
+                        <div class="cart-badge">{{ $carts }}</div>
+                      @else
+                        <img src="/images/icon-cart-empty.svg" alt="" />
+                      @endif
                     </a>
                   </li>
                 </ul>
@@ -72,7 +91,7 @@
                 <ul class="navbar-nav d-block d-lg-none">
                   <!-- agar hanya muncul dilayar kecil (layar mobile) maka diberikan class d-lg-none agar tidak muncul di large screen -->
                   <li class="nav-item">
-                    <a href="#" class="nav-link">Hi, Wak</a>
+                    <a href="#" class="nav-link">Hi, {{ Auth::user()->name }}</a>
                   </li>
 
                   <li class="nav-item">
