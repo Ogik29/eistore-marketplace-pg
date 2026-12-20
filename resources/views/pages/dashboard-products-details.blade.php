@@ -29,27 +29,41 @@
               <div class="dashboard-content">
                 <div class="row">
                   <div class="col-12">
-                    <form action="">
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    <form action="{{ route('dashboard-product-update', $product->id) }}" method="POST" enctype="multipart/form-data">
+                      @csrf
+                      @method('PUT')
+                      <input type="hidden" name="users_id" value="{{ Auth::user()->id }}" />
                       <div class="card">
                         <div class="card-body">
                           <div class="row">
                             <div class="col-md-6">
                               <div class="form-group">
                                 <label for="">Product Name</label>
-                                <input type="text" name="" id="" class="form-control" v-model="name" value="Sirup Putih Jomokerto" autofocus />
+                                <input type="text" name="name" id="" class="form-control" v-model="name" value="{{ $product->name }}" autofocus />
                               </div>
                             </div>
                             <div class="col-md-6">
                               <div class="form-group">
                                 <label for="">Price</label>
-                                <input type="number" name="" id="" class="form-control" value="200" />
+                                <input type="number" name="price" id="" class="form-control" value="{{ $product->price }}" />
                               </div>
                             </div>
                             <div class="col-md-12">
                               <div class="form-group">
                                 <label for="">Category</label>
-                                <select name="category" id="" class="form-control">
-                                  <option value="" disabled>Select Category</option>
+                                <select name="categories_id" class="form-control">
+                                  @foreach ($categories as $category)
+                                    <option value="{{ $category->id }}" {{ $product->categories_id == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                                  @endforeach
                                 </select>
                               </div>
                             </div>
@@ -57,7 +71,7 @@
                               <div class="form-group">
                                 <label for="">Description</label>
                                 <input id="description" type="hidden" name="description" value="" />
-                                <trix-editor input="description"></trix-editor>
+                                <trix-editor input="description">{!! $product->description !!}</trix-editor>
                               </div>
                             </div>
                           </div>
@@ -79,35 +93,24 @@
                     <div class="card">
                       <div class="card-body">
                         <div class="row">
-                          <div class="col-md-4">
-                            <div class="gallery-container">
-                              <img src="/images/product-card-1.png" alt="" class="w-100" />
-                              <a href="" class="delete-gallery">
-                                <img src="/images/icon-delete.svg" alt="" />
-                              </a>
+                          @foreach ($product->galleries as $gallery)
+                            <div class="col-md-4">
+                              <div class="gallery-container">
+                                <img src="{{ Storage::url($gallery->photos ?? '') }}" alt="" class="w-100" />
+                                <a href="{{ route('dashboard-product-gallery-delete', $gallery->id) }}" class="delete-gallery">
+                                  <img src="/images/icon-delete.svg" alt="" />
+                                </a>
+                              </div>
                             </div>
-                          </div>
-                          <div class="col-md-4">
-                            <div class="gallery-container">
-                              <img src="/images/product-card-2.png" alt="" class="w-100" />
-                              <a href="" class="delete-gallery">
-                                <img src="/images/icon-delete.svg" alt="" />
-                              </a>
-                            </div>
-                          </div>
-                          <div class="col-md-4">
-                            <div class="gallery-container">
-                              <img src="/images/product-card-3.png" alt="" class="w-100" />
-                              <!-- tombol delete image (style berada pada file _dashboard.scss) -->
-                              <a href="" class="delete-gallery">
-                                <img src="/images/icon-delete.svg" alt="" />
-                              </a>
-                            </div>
-                          </div>
+                          @endforeach
                           <!-- tombol add photo -->
                           <div class="col-12">
-                            <input type="file" name="" id="file" style="display: none" multiple />
-                            <button type="submit" class="btn btn-secondary btn-block mt-3" onclick="thisFileUpload()">Add Photo</button>
+                            <form action="{{ route('dashboard-product-gallery-upload') }}" method="POST" enctype="multipart/form-data">
+                              @csrf
+                              <input type="hidden" name="products_id" value="{{ $product->id }}" />
+                              <input type="file" name="photos" id="file" style="display: none" onchange="form.submit()" />
+                              <button type="button" class="btn btn-secondary btn-block mt-3" onclick="thisFileUpload()">Add Photo</button>
+                            </form>
                           </div>
                         </div>
                       </div>
@@ -131,7 +134,7 @@
       });
     </script>
 
-    <!-- script yg berfungsi untuk mewakilkan tombol input file yg di hidden menjadi tombol Add Photo sesuai idnya yaitu "file" ketika tombol diklik -->
+    <!-- script yg berfungsi untuk mewakilkan tombol input file yg di hidden (display: none) menjadi tombol Add Photo sesuai idnya yaitu "file" ketika tombol diklik -->
     <script>
       function thisFileUpload() {
         document.getElementById('file').click();
