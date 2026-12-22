@@ -99,14 +99,14 @@
                 <!-- diberikan col-md-6 agar form-groupnya bisa 2 form karena 1 halaman maksimal 12 col -->
                 <div class="form-group">
                   <label for="address_one">Address 1</label>
-                  <input type="text" class="form-control" id="address_one" name="address_one" value="Rusdimus Prime" />
+                  <input type="text" class="form-control" id="address_one" name="address_one" value="{{ $user->address_one }}" />
                 </div>
               </div>
 
               <div class="col-md-6">
                 <div class="form-group">
                   <label for="addres_two">Address 2</label>
-                  <input type="text" class="form-control" id="addres_two" name="addres_two" value="Rongawi 1" />
+                  <input type="text" class="form-control" id="addres_two" name="addres_two" value="{{ $user->address_two }}" />
                 </div>
               </div>
 
@@ -131,21 +131,21 @@
               <div class="col-md-4">
                 <div class="form-group">
                   <label for="zip_code">Postal Code</label>
-                  <input type="text" class="form-control" id="zip_code" name="zip_code" value="1010" />
+                  <input type="text" class="form-control" id="zip_code" name="zip_code" value="{{ $user->zip_code }}" />
                 </div>
               </div>
 
               <div class="col-md-6">
                 <div class="form-group">
                   <label for="country">Country</label>
-                  <input type="text" class="form-control" id="country" name="country" value="Indonesia loh yaa" />
+                  <input type="text" class="form-control" id="country" name="country" value="{{ $user->country }}" />
                 </div>
               </div>
 
               <div class="col-md-6">
                 <div class="form-group">
-                  <label for="phone_number">Mobile</label>
-                  <input type="text" class="form-control" id="phone_number" name="phone_number" value="+6282 8888 9910" />
+                  <label for="phone_number">Phone Number</label>
+                  <input type="text" class="form-control" id="phone_number" name="phone_number" value="{{ $user->phone_number }}" />
                 </div>
               </div>
             </div>
@@ -172,7 +172,7 @@
               </div>
               <div class="col-4 col-md-2">
                 <div class="product-title">Rp.</div>
-                <div class="product-subtitle">Ship to Jakarta</div>
+                <div class="product-subtitle">Ship to {{ $user->regencies->name ?? 'Not specified' }}</div>
               </div>
               <div class="col-4 col-md-2">
                 <div class="product-title text-success">Rp. {{ number_format($totalPrice ?? 0) }}</div>
@@ -208,8 +208,8 @@
         data: {
           provinces: null,
           regencies: null,
-          provinces_id: null,
-          regencies_id: null
+          provinces_id: @json($user->provinces_id),
+          regencies_id: @json($user->regencies_id)
          },
 
         // fungsi methods adalah untuk menyimpan fungsi2 vue js yang nantinya akan dijalankan
@@ -219,11 +219,17 @@
             axios.get('{{ route('api-provinces') }}')
               .then(function (response) {
                 self.provinces = response.data;
+                self.getRegenciesData();
               });
           },
 
           getRegenciesData() {
             var self = this;
+            if (!self.provinces_id) {
+              self.regencies = null;
+              return;
+            }
+
             axios.get('{{ url('api/regencies') }}/' + self.provinces_id)
               .then(function (response) {
                 self.regencies = response.data;

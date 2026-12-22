@@ -53,4 +53,14 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    public function provinces()
+    {
+        return $this->belongsTo(Province::class, 'provinces_id', 'id');
+    }
+
+    public function regencies()
+    {
+        return $this->belongsTo(Regency::class, 'regencies_id', 'id');
+    }
 }
