@@ -15,7 +15,9 @@
       <div class="dashboard-content">
         <div class="row">
           <div class="col-12">
-            <form action="">
+            <form action="{{ route('dashboard-settings-redirect', 'dashboard-settings-account') }}" method="POST" enctype="multipart/form-data" id="locations">
+              @csrf
+              @method('PUT')
               <div class="card">
                 <div class="card-body">
                   <div class="row">
@@ -23,37 +25,37 @@
                       <!-- diberikan col-md-6 agar form-groupnya bisa 2 form karena 1 halaman maksimal 12 col -->
                       <div class="form-group">
                         <label for="name">Your Name</label>
-                        <input type="text" class="form-control" id="name" name="name" value="Rusdimus Prime" />
+                        <input type="text" class="form-control" id="name" name="name" value="{{ $user->name }}" />
                       </div>
                     </div>
 
                     <div class="col-md-6">
                       <div class="form-group">
                         <label for="email">Your Email</label>
-                        <input type="email" class="form-control" id="email" name="email" value="ambaleon@gmail.com" />
+                        <input type="email" class="form-control" id="email" name="email" value="{{ $user->email }}" />
                       </div>
                     </div>
 
                     <div class="col-md-6">
                       <!-- diberikan col-md-6 agar form-groupnya bisa 2 form karena 1 halaman maksimal 12 col -->
                       <div class="form-group">
-                        <label for="addressOne">Address 1</label>
-                        <input type="text" class="form-control" id="addressOne" name="addressOne" value="Yungawi" />
+                        <label for="address_one">Address 1</label>
+                        <input type="text" class="form-control" id="address_one" name="address_one" value="{{ $user->address_one }}" />
                       </div>
                     </div>
 
                     <div class="col-md-6">
                       <div class="form-group">
-                        <label for="addressTwo">Address 2</label>
-                        <input type="text" class="form-control" id="addressTwo" name="addressTwo" value="Rongawi 1" />
+                        <label for="address_two">Address 2</label>
+                        <input type="text" class="form-control" id="address_two" name="address_two" value="{{ $user->address_two }}" />
                       </div>
                     </div>
 
                     <div class="col-md-4">
                       <div class="form-group">
                         <label for="province">Province</label>
-                        <select name="province" id="province" class="form-control">
-                          <option value="East Java">Jawir Timur</option>
+                        <select name="provinces_id" id="provinces_id" class="form-control" v-if="provinces" v-model="provinces_id">
+                          <option v-for="province in provinces" :value="province.id">@{{ province.name }}</option>
                         </select>
                       </div>
                     </div>
@@ -61,30 +63,30 @@
                     <div class="col-md-4">
                       <div class="form-group">
                         <label for="city">City</label>
-                        <select name="city" id="city" class="form-control">
-                          <option value="Rongawi">Rongawi</option>
+                        <select name="regencies_id" id="regencies_id" class="form-control" v-if="regencies" v-model="regencies_id">
+                          <option v-for="regency in regencies" :value="regency.id">@{{ regency.name }}</option>
                         </select>
                       </div>
                     </div>
 
                     <div class="col-md-4">
                       <div class="form-group">
-                        <label for="postalCode">Postal Code</label>
-                        <input type="text" class="form-control" id="postalCode" name="postalCode" value="1010" />
+                        <label for="zip_code">Postal Code</label>
+                        <input type="text" class="form-control" id="zip_code" name="zip_code" value="{{ $user->zip_code }}" />
                       </div>
                     </div>
 
                     <div class="col-md-6">
                       <div class="form-group">
                         <label for="country">Country</label>
-                        <input type="text" class="form-control" id="country" name="country" value="Indonesia loh yaa" />
+                        <input type="text" class="form-control" id="country" name="country" value="{{ $user->country }}" />
                       </div>
                     </div>
 
                     <div class="col-md-6">
                       <div class="form-group">
-                        <label for="mobile">Mobile</label>
-                        <input type="text" class="form-control" id="mobile" name="mobile" value="+6282 8888 9910" />
+                        <label for="phone_number">Phone Number</label>
+                        <input type="text" class="form-control" id="phone_number" name="phone_number" value="{{ $user->phone_number }}" />
                       </div>
                     </div>
                   </div>
@@ -104,3 +106,62 @@
     </div>
   </div>
 @endsection
+
+@push('addon-script') {{-- menaruh script vue ini (tergantung pada page/file ini butuh atau tidak) setelah include script (blade) yang pada layouts.app --}}
+    <script src="/vendor/vue/vue.js"></script>
+    <!-- vue toasted digunakan untuk menampilkan notif pesan mengambang pada halaman browser -->
+    <script src="https://unpkg.com/vue-toasted"></script>
+    <!--axios untuk mengambil data dari backend-->
+    <script src="https://unpkg.com/axios@1.13.2/dist/axios.min.js"></script>
+    <script>
+      var locations = new Vue({
+        // elemen yang ada didalam sini akan di handle oleh vue js
+        el: '#locations',
+        mounted() {
+          // mounted adalah script yang akan dijalankan saat vue jsnya muncul (saat membuka website)
+          AOS.init();
+          this.getProvincesData();
+        },
+
+        data: {
+          provinces: null,
+          regencies: null,
+          provinces_id: @json($user->provinces_id),
+          regencies_id: @json($user->regencies_id)
+         },
+
+        // fungsi methods adalah untuk menyimpan fungsi2 vue js yang nantinya akan dijalankan
+        methods: {
+          getProvincesData() {
+            var self = this;
+            axios.get('{{ route('api-provinces') }}')
+              .then(function (response) {
+                self.provinces = response.data;
+                self.getRegenciesData();
+              });
+          },
+
+          getRegenciesData() {
+            var self = this;
+            if (!self.provinces_id) {
+              self.regencies = null;
+              return;
+            }
+
+            axios.get('{{ url('api/regencies') }}/' + self.provinces_id)
+              .then(function (response) {
+                self.regencies = response.data;
+              });
+          },
+        },
+
+        watch: { // watch adalah fungsi yang akan dijalankan saat ada perubahan pada data (disini akan mengubah url saat provinces_id berubah)
+          // saat provinces_id berubah maka fungsi getRegenciesData akan dijalankan
+          provinces_id: function(val, oldval) {
+            this.regencies_id = null;
+            this.getRegenciesData();
+          }
+        }
+      });
+    </script>
+@endpush
